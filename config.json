@@ -1,0 +1,67 @@
+{
+  "_about": "All settings that supervisor feedback is likely to change. Edit here, not in the code. Every run records the SHA256 of this file in ground_truth.json, so you can show which settings a run used. Record each change and its reason in docs/CHANGE_LOG.md (never change after seeing results). Set the FYP_CONFIG environment variable to use another file.",
+  "config_version": "1.0",
+
+  "experiment": {
+    "wait_seconds": 10,
+    "repetitions": 3,
+    "window_pad_seconds": 1,
+    "expected_items": 4,
+    "random_seed": 42,
+    "run_order": "random"
+  },
+
+  "vm": {
+    "name": "FYP-Win11",
+    "guest_python": "C:\\Python313\\python.exe",
+    "guest_root": "C:\\FYP\\framework",
+    "guest_runs": "C:\\FYP\\runs"
+  },
+
+  "channels": {
+    "Security": "Security",
+    "System": "System",
+    "PowerShell": "Microsoft-Windows-PowerShell/Operational",
+    "Sysmon": "Microsoft-Windows-Sysmon/Operational"
+  },
+
+  "audit_sets": {
+    "hardened": {
+      "Process Creation": "Success",
+      "User Account Management": "Success and Failure",
+      "Security Group Management": "Success and Failure",
+      "Other Object Access Events": "Success",
+      "Security System Extension": "Success",
+      "Audit Policy Change": "Success"
+    }
+  },
+
+  "profiles": {
+    "A": {
+      "name": "Default Windows",
+      "snapshot": "profile-A-clean",
+      "expect": {"audit": {"Process Creation": "No Auditing"}, "cmdline": 0, "scriptblock": 0, "sysmon": false}
+    },
+    "B": {
+      "name": "Hardened native logging (auditing + command line + PowerShell)",
+      "snapshot": "profile-B-clean",
+      "expect": {"audit_set": "hardened", "cmdline": 1, "scriptblock": 1, "sysmon": false}
+    },
+    "C": {
+      "name": "Profile B + Sysmon",
+      "snapshot": "profile-C-clean",
+      "expect": {"audit_set": "hardened", "cmdline": 1, "scriptblock": 1, "sysmon": true}
+    }
+  },
+
+  "scenarios": {
+    "S1": {"name": "Process execution",        "wbs": "3.2", "extra_args": []},
+    "S2": {"name": "Encoded PowerShell",       "wbs": "3.2", "extra_args": []},
+    "S3": {"name": "Local user creation",      "wbs": "3.2", "extra_args": []},
+    "S4": {"name": "Local admin group change", "wbs": "3.2", "extra_args": []},
+    "S5": {"name": "Scheduled task",           "wbs": "3.2", "extra_args": []},
+    "S6": {"name": "Service creation",         "wbs": "3.2", "extra_args": []},
+    "S7": {"name": "Security log clearing",    "wbs": "3.2", "extra_args": ["-ConfirmLabVm"]},
+    "S8": {"name": "Directory staging",        "wbs": "3.2", "extra_args": []}
+  }
+}
